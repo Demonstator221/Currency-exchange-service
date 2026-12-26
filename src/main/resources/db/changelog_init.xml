@@ -7,5 +7,6 @@
 
     <include file="classpath:db/changelog/create-sequence.xml"/>
     <include file="classpath:db/changelog/create-currency-table.xml"/>
+    <include file="classpath:db/changelog/add-iso-char-code.xml"/>
     <include file="classpath:db/changelog/insert-currency.xml"/>
 </databaseChangeLog>
