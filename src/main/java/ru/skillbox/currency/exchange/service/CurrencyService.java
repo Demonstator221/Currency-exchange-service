@@ -48,6 +48,44 @@ public class CurrencyService {
 
     public CurrencyDto create(CurrencyDto dto) {
         log.info("CurrencyService method create executed");
-        return  mapper.convertToDto(repository.save(mapper.convertToEntity(dto)));
+        return mapper.convertToDto(repository.save(mapper.convertToEntity(dto)));
+    }
+
+    @Transactional
+    @Scheduled(fixedRate = 3_600_000L)
+    public void updateCurrenciesFromCbr() {
+        log.info("CBR currency update started");
+        try {
+            List<Currency> currencies = cbrClient.fetchDailyCurrencies()
+                    .getValutes()
+                    .stream()
+                    .map(this::toCurrency)
+                    .toList();
+            currencies.forEach(this::saveOrUpdate);
+            log.info("CBR currency update finished, processed {} currencies", currencies.size());
+        } catch (Exception e) {
+            log.error("CBR currency update failed", e);
+        }
+    }
+
+    private Currency toCurrency(Valute valute) {
+        Currency currency = new Currency();
+        currency.setName(valute.getName());
+        currency.setNominal(Long.parseLong(valute.getNominal()));
+        currency.setValue(Double.parseDouble(valute.getValue().replace(',', '.')));
+        currency.setIsoNumCode(Long.parseLong(valute.getNumCode()));
+        currency.setIsoCharCode(valute.getCharCode());
+        return currency;
+    }
+
+    private void saveOrUpdate(Currency currency) {
+        repository.findByIsoCharCode(currency.getIsoCharCode())
+                .ifPresentOrElse(existing -> {
+                    existing.setName(currency.getName());
+                    existing.setNominal(currency.getNominal());
+                    existing.setValue(currency.getValue());
+                    existing.setIsoNumCode(currency.getIsoNumCode());
+                    repository.save(existing);
+                }, () -> repository.save(currency));
     }
 }
