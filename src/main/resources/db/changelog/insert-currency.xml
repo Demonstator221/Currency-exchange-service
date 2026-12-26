@@ -2,11 +2,10 @@
 <databaseChangeLog
         xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation=" http://www.liquibase.org/xml/ns/dbchangelog
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.0.xsd">
 
     <changeSet author="skillbox" id="insert_currency">
-
         <insert tableName="currency">
             <column name="id" value="1333"/>
             <column name="name" value="Доллар США"/>
@@ -42,7 +41,6 @@
             <column name="value" value="34.6752"/>
             <column name="iso_num_code" value="981"/>
         </insert>
-
     </changeSet>
 
 </databaseChangeLog>
